@@ -25,6 +25,13 @@ def train(**kwargs):
         lam = kwargs.get('c_lambda', 4.0)
         def c(t):
             return torch.where(t <= a, lam * torch.ones_like(t), lam * (1 - t) / (1 - a))
+    elif c_type == 'piecewise':
+        a = kwargs.get('c_a', 0.5)
+        b = kwargs.get('c_b', 0.9)
+        lam = kwargs.get('c_lambda', 4.0)
+        def c(t):
+            return torch.where(t <= a, lam * (b - ((b-1)/a) * t) * torch.ones_like(t),
+                               (1 - t)/(1 - a) * torch.ones_like(t))
     else:
         raise NotImplementedError(f'c_type {c_type} not implemented')
 

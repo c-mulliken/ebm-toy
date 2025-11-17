@@ -1,3 +1,11 @@
+# python
+*.pyc
 __pycache__/
+
+# results
 plots/
 grid_search_results/
+
+# uv
+.venv/
+.python-version

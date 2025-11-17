@@ -11,6 +11,7 @@ def train(**kwargs):
     langevin_steps = kwargs.get('langevin_steps', 30)
     langevin_step_size = kwargs.get('langevin_step_size', 0.1)
     langevin_noise_scale = kwargs.get('langevin_noise_scale', 0.01)
+    noise_multiplier = kwargs.get('noise_multiplier', 1.0)
     alpha = kwargs.get('alpha', 0.0)
     toy_type = kwargs.get('toy_type', 'gmm')
     save_path = kwargs.get('save_path', 'plots/learned_density.png')
@@ -33,7 +34,7 @@ def train(**kwargs):
         for _ in range(langevin_steps):
             energy = model(z)
             grad = torch.autograd.grad(energy.sum(), z)[0]
-            z.data -= 0.5 * langevin_step_size * grad + langevin_noise_scale * torch.randn_like(z)
+            z.data -= 0.5 * langevin_step_size * grad + noise_multiplier * langevin_noise_scale * torch.randn_like(z)
         
         # compute energies
         pos_energy = model(batch)
@@ -70,10 +71,11 @@ if __name__ == '__main__':
         'batch_size': 128,
         'num_epochs': 1000,
         'lr': 1e-3,
-        'langevin_steps': 50,
+        'langevin_steps': 60,
         'langevin_step_size': 0.01,
         'langevin_noise_scale': 0.005,
-        'alpha': 0.01,
+        'noise_multiplier': 0.1,
+        'alpha': 1.0,
         'toy_type': 'gmm'
     }
     train(**kwargs)
